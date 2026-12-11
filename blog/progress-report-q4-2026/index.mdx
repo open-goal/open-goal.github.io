@@ -1,0 +1,150 @@
+---
+title: Progress Report - Q4 2026
+date: 2026-12-31T10:00
+description: Q4 2026's OpenGOAL progress report
+slug: progress-report-q4-2026
+authors:
+  - open-goal
+tags: [progress-report]
+image: ./img/poster.png
+hide_table_of_contents: false
+draft: false
+---
+import Admonition from '@theme/Admonition';
+
+<head>
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+
+TODO
+
+<!--truncate-->
+
+## Release Info
+
+This month's OpenGOAL Tooling (`jak-project` repo) release is `0.3.10`. <!-- 0.4.0? 👀 -->
+
+<div className="row markdownMarginBottom">
+  <div className="col col--12">
+    <LauncherDownloadLink />
+  </div>
+</div>
+
+:::caution
+We'd like to remind users that all official OpenGOAL releases will be on the [`jak-project`](https://github.com/open-goal/jak-project) repo on GitHub and will be available in the official launcher available from [`opengoal.dev`](https://opengoal.dev), as has always been the case.
+
+Any other sources (mods, forks, ports, etc) are not vetted by us and should only be used at your own risk. With the recent increase in AI/LLM usage, it's easier than ever for someone to develop software, whether that be for good or for bad, so please be cautious.
+:::
+
+## Community Spotlight
+
+TODO
+
+<!-- ### A Complicated Mod
+
+MikeGamePro makes things difficult in this challenging randomizer mod, where you race against a ticking clock to beat the game and deal with ever-changing rules and complications.
+
+<ReactPlayer
+  controls
+  src={"https://www.youtube.com/watch?v=aTB4p3wktME"}
+  className="blog-video"
+  style={{ width: '60%', height: 'auto', aspectRatio: '16/9' }}
+/>
+
+:::info
+If you want to play these mods (and others), follow the instructions [here](https://jakmods.dev/) to set up a mod list for the OpenGOAL launcher.
+::: -->
+
+<!-- ## Known Issues -->
+
+## Launcher
+
+### Improve "Get Support Package" UI on install failure <PRLink href="https://github.com/open-goal/launcher/pull/1047"/>
+
+Makes the "Get Support Package" button a bit more obvious on the install failure screen, including a tooltip providing an explanation.
+
+### Improve changelog UI <PRLink href="https://github.com/open-goal/launcher/pull/1048"/>
+
+Revamps the changelog page style, now it will list changes from all releases in between the installed and latest versions.
+
+### Remove Jak 2 Beta alert <PRLink href="https://github.com/open-goal/launcher/pull/1050"/>
+
+Is it really still in Beta if it's been out for 3 years?
+
+### Various refactoring and error handling improvement <PRLink href="https://github.com/open-goal/launcher/pull/1052"/>
+
+Misc code cleanup and consolidation. Improves how OS errors are propagated up to the user/logs. Fixes an issue where the settings page listing mod sources would lock up the rest of the launcher. 
+
+### Use same style on mod sources table as versions table <PRLink href="https://github.com/open-goal/launcher/pull/1053"/>
+
+Switches the table showing mod sources to use the same style as the release versions table.
+
+### Improve release download workflow <PRLink href="https://github.com/open-goal/launcher/pull/1054"/>
+
+Uses a temporary directory while downloading and unpacking releases, so that in the event of failure, the previous version is retained without issue. Also fixes a bug where semvar major version changes would break release ordering logic.
+
+
+## General Changes
+
+### Translations 
+
+TODO
+
+<!-- All translations from [Crowdin](https://crowdin.com/project/opengoal) should now be updated and added to the games. This includes changes for Catalan, Galician, Polish, Portuguese, Finnish, Czech, German, Spanish, Croatian, Italian, Lithuanian, Dutch, Portuguese (Brazilian), Romanian!
+
+If you're interested in contributing translations, check out [these guides](https://opengoal.dev/docs/category/contributing). -->
+
+### Update SDL to 3.4.20 <PRLink href="https://github.com/open-goal/jak-project/pull/4486"/>
+
+Updates SDL (the library OpenGOAL uses for low level access to audio, keyboard, mouse, joystick, and graphics hardware) to version 3.4.20, which resolves some compilation issues on archlinux.
+
+### Fix `menu-generic-confirm-option` behavior <PRLink href="https://github.com/open-goal/jak-project/pull/4484"/>
+
+Fixes a bug in one of the menu options rewritten for the PC Settings menus in Jak 2 and 3, where it would treat a cancel signal as a confirm signal.
+
+### Fix glow depth / occlusion issues <PRLink href="https://github.com/open-goal/jak-project/pull/4474"/>
+
+Fixes a bug in the GlowRenderer where glow effects were not being occluded behind object correctly.
+
+![](./img/glow.png)
+
+### Fix `goalc` socket timeout issue <PRLink href="https://github.com/open-goal/jak-project/pull/4465"/>
+
+Sometimes Windows will report socket timeouts as `WSA_IO_PENDING` instead of `WSAETIMEDOUT`. When the compiler `goalc` is connected to the running game `gk`, it would previously not treat these `WSA_IO_PENDING` as timeouts, so it would disconnect.
+
+### Remove legacy `-nosound` boot option <PRLink href="https://github.com/open-goal/jak-project/pull/4480"/>
+
+Removes an outdated and partially broken boot option which would disable the sound engine. This was only used during the early decompilation of Jak 1, before the sound engine was fully functional.
+
+## Jak X
+
+### Finish GOAL decompilation <PRLink href="https://github.com/open-goal/jak-project/pull/4450"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4452"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4456"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4460"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4463"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4469"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4470"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4473"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4488"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4492"/>
+
+Finishes the decompilation of GOAL code for Jak X! Note that this doesn't mean the game is fully ported and ready to play on PC just yet. 
+
+### Add `ffmpeg` libraries <PRLink href="https://github.com/open-goal/jak-project/pull/4450"/>
+
+Jak X makes use of FMVs for cutscenes rather than rendering them in-engine, so we've integrated `ffmpeg` into OpenGOAL in order to play these video files.
+
+### Jak X kernel work <PRLink href="https://github.com/open-goal/jak-project/pull/4451"/>
+
+Decompiles/builds out the majority of the C kernel code for Jak X.
+
+### Fix sound effect playback/extraction <PRLink href="https://github.com/open-goal/jak-project/pull/4461"/>
+
+Implements `snd_SFX_GRAIN_TYPE_BRANCH`, a new feature in Jak X where a sound effect can depend on sounds in another soundbank (e.g. `CAR_CRASH` and `CAR_GLANCE` from `COMMON.SBK`). Tweaks sound extraction to account for this as well.
+
+<!-- ## Jak 3 -->
+
+
+## Jak 2
+
+### Fix sound extraction for effects with * in their name <PRLink href="https://github.com/open-goal/jak-project/pull/4459"/>
+
+For whatever reason some sound effects in Jak 2 have an asterisk in their name, and since we use this name as the filename during sound extraction, this was causing issues on Windows where asterisks are not allowed in filenames. This replaces forbidden characters with an underscore when generating filenames.
+
+## Jak 1
+
+### Fix missing hint subtitles <PRLink href="https://github.com/open-goal/jak-project/pull/4440"/>
+
+Fixes a bug where hint subtitles were not being built properly, resulting in only the speaker name being shown in-game.
