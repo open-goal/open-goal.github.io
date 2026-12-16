@@ -11,7 +11,7 @@ const BlogList = [
     image: require("@site/blog/progress-report-q4-2026/img/poster.png")
       .default,
     description: (
-      <>TODO</>
+      <>Racing into the new year...</>
     ),
     link: "/blog/progress-report-q4-2026",
   },

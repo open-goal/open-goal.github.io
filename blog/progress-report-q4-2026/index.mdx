@@ -16,13 +16,13 @@ import Admonition from '@theme/Admonition';
   <meta name="twitter:card" content="summary_large_image" />
 </head>
 
-TODO
+Racing into the new year...
 
 <!--truncate-->
 
 ## Release Info
 
-This month's OpenGOAL Tooling (`jak-project` repo) release is `0.3.10`. <!-- 0.4.0? 👀 -->
+This month's OpenGOAL Tooling (`jak-project` repo) release is `0.4.0`.
 
 <div className="row markdownMarginBottom">
   <div className="col col--12">
@@ -36,11 +36,26 @@ We'd like to remind users that all official OpenGOAL releases will be on the [`j
 Any other sources (mods, forks, ports, etc) are not vetted by us and should only be used at your own risk. With the recent increase in AI/LLM usage, it's easier than ever for someone to develop software, whether that be for good or for bad, so please be cautious.
 :::
 
+## Version 0.4.0
+
+You may have noticed the latest release is a new minor version, something we have historically reserved for launching new games... 
+
+**We're excited to announce this version includes our beta release of Jak X!**
+
+IMPORTANT NOTES:
+- This initial version does NOT support online gameplay, only the offline game modes are functional at this time.
+- You will need launcher version 2.13.0 or higher for Jak X support
+
+![](./img/poster.png)
+![](./img/jx1.png)
+![](./img/jx4.png)
+![](./img/jx5.png)
+![](./img/jx6.png)
+
+<!--
 ## Community Spotlight
 
-TODO
-
-<!-- ### A Complicated Mod
+### A Complicated Mod
 
 MikeGamePro makes things difficult in this challenging randomizer mod, where you race against a ticking clock to beat the game and deal with ever-changing rules and complications.
 
@@ -116,11 +131,19 @@ Sometimes Windows will report socket timeouts as `WSA_IO_PENDING` instead of `WS
 
 Removes an outdated and partially broken boot option which would disable the sound engine. This was only used during the early decompilation of Jak 1, before the sound engine was fully functional.
 
+### Improve support common custom actors <PRLink href="https://github.com/open-goal/jak-project/pull/4495"/> 
+<!-- TODO: not yet merged -->
+Addresses an issue that was blocking modders from adding custom actors in Jak 2 and 3 as part of the *common* game files (as opposed to only living within a custom level).
+
+### Enhancements for `popup-menu` <PRLink href="https://github.com/open-goal/jak-project/pull/4500"/>
+<!-- TODO: not yet merged -->
+Adds some minor new features to the `popup-menu` used for the speedrun menu.
+
 ## Jak X
 
 ### Finish GOAL decompilation <PRLink href="https://github.com/open-goal/jak-project/pull/4450"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4452"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4456"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4460"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4463"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4469"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4470"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4473"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4488"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4492"/>
 
-Finishes the decompilation of GOAL code for Jak X! Note that this doesn't mean the game is fully ported and ready to play on PC just yet. 
+Finishes the decompilation of the non-networking GOAL code for Jak X! Note that these changes alone didn't make the game fully ported and ready to play on PC just yet.
 
 ### Add `ffmpeg` libraries <PRLink href="https://github.com/open-goal/jak-project/pull/4450"/>
 
@@ -134,8 +157,21 @@ Decompiles/builds out the majority of the C kernel code for Jak X.
 
 Implements `snd_SFX_GRAIN_TYPE_BRANCH`, a new feature in Jak X where a sound effect can depend on sounds in another soundbank (e.g. `CAR_CRASH` and `CAR_GLANCE` from `COMMON.SBK`). Tweaks sound extraction to account for this as well.
 
-<!-- ## Jak 3 -->
+### Fix save file paths <PRLink href="https://github.com/open-goal/jak-project/pull/4499"/>
+<!-- TODO: not yet merged -->
+Jak X changed the way savefiles were handled, so this extends the related OpenGOAL code to correctly handle these.
 
+### Add PC Port functionality <PRLink href=""/>
+<!-- TODO: pending hatkid PR -->
+Implements the various features introduced for the PC Port - additional graphics options, controller settings, Discord integration <!--TODO: fact check-->, etc.
+
+## Jak 3
+
+### Fix desert `hfrag` rendering <PRLink href="https://github.com/open-goal/jak-project/pull/4494"/>
+<!-- TODO: not yet merged -->
+Fixes an issue with the texture tiling in the `hfrag` renderer used for the desert.
+
+![](./img/hfrag.png)
 
 ## Jak 2
 
