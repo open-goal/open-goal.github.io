@@ -43,7 +43,7 @@ You may have noticed the latest release is a new minor version, something we hav
 **We're excited to announce this version includes our beta release of Jak X!**
 
 IMPORTANT NOTES:
-- This initial version does NOT support online gameplay, only the offline game modes are functional at this time.
+- This initial version does NOT support online gameplay, only the offline game modes are functional at this time. Local split-screen should be functional.
 - You will need launcher version 2.13.0 or higher for Jak X support
 
 ![](./img/poster.png)
@@ -70,13 +70,17 @@ MikeGamePro makes things difficult in this challenging randomizer mod, where you
 If you want to play these mods (and others), follow the instructions [here](https://jakmods.dev/) to set up a mod list for the OpenGOAL launcher.
 ::: -->
 
-## Known Issues
+<!-- ## Known Issues
 
 ### Intel Mac release build issues
 
-At the moment Github is experiencing issues with their Intel Mac runners which we use to build releases, so as of the timing of writing this, we have been unable to build and publish a 0.4.0 `jak-project` release for Intel Macs. We'll keep an eye on the issue and aim to publish an Intel Mac release once the issue is resolved.
+At the moment Github is experiencing issues with their Intel Mac runners which we use to build releases, so as of the timing of writing this, we have been unable to build and publish a 0.4.0 `jak-project` release for Intel Macs. We'll keep an eye on the issue and aim to publish an Intel Mac release once the issue is resolved. -->
 
 ## Launcher
+
+### Support for Jak X <PRLink href=""/>
+<!-- TODO not yet published/merged -->
+Adds a tab for Jak X and hooks everything up for installing and launching the game and mods.
 
 ### Improve "Get Support Package" UI on install failure <PRLink href="https://github.com/open-goal/launcher/pull/1047"/>
 
@@ -102,7 +106,6 @@ Switches the table showing mod sources to use the same style as the release vers
 
 Uses a temporary directory while downloading and unpacking releases, so that in the event of failure, the previous version is retained without issue. Also fixes a bug where semvar major version changes would break release ordering logic.
 
-
 ## General Changes
 
 <!--### Translations 
@@ -112,6 +115,10 @@ TODO
 All translations from [Crowdin](https://crowdin.com/project/opengoal) should now be updated and added to the games. This includes changes for Catalan, Galician, Polish, Portuguese, Finnish, Czech, German, Spanish, Croatian, Italian, Lithuanian, Dutch, Portuguese (Brazilian), Romanian!
 
 If you're interested in contributing translations, check out [these guides](https://opengoal.dev/docs/category/contributing). -->
+
+### GOAL Documentation Refresh <PRLink href="https://github.com/open-goal/open-goal.github.io/pull/340"/>
+
+With the GOAL code for all 4 games now fully decompiled, HatKid took the opportunity to go through the now 5-year-outdated OpenGOAL language documentation and bring it up to speed with all the latest changes. Check it out [here](https://opengoal.dev/docs/reference)!
 
 ### Update SDL to 3.4.20 <PRLink href="https://github.com/open-goal/jak-project/pull/4486"/>
 
@@ -162,11 +169,11 @@ Decompiles/builds out the majority of the C kernel code for Jak X.
 Implements `snd_SFX_GRAIN_TYPE_BRANCH`, a new feature in Jak X where a sound effect can depend on sounds in another soundbank (e.g. `CAR_CRASH` and `CAR_GLANCE` from `COMMON.SBK`). Tweaks sound extraction to account for this as well.
 
 ### Fix save file paths <PRLink href="https://github.com/open-goal/jak-project/pull/4499"/>
-<!-- TODO: not yet merged -->
+
 Jak X changed the way savefiles were handled, so this extends the related OpenGOAL code to correctly handle these.
 
 ### Add PC Port functionality <PRLink href="https://github.com/open-goal/jak-project/pull/4502"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4503"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4501"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4506"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4508"/>
-<!-- TODO: mac arm pr not merged -->
+
 Implements the various functionality needed and features introduced for the PC Port - additional graphics options, controller settings, Discord integration, subtitle editor, etc. Also fixes various smaller issues.
 
 ## Jak 3
