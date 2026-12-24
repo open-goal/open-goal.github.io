@@ -10,9 +10,13 @@ GOOS and GOAL both use the same reader, which converts text files to S-Expressio
 
 Integers handled by the reader are 64-bits. Any overflow is considered an error. An integer can be specified as a decimal, like `0` or `-12345`; in hex, like `#xbeef`; or in binary, like `#b101001`. All three representations can be used anywhere an integer is used. Hex numbers do not care about the case of the characters. Decimal numbers are signed, and wrapping from a large positive number to a negative number will generate an error. The valid input range for decimals is `INT64_MIN` to `INT64_MAX`. Hex and binary are unsigned and do not support negative signs, but allow large positive numbers to wrap to negative. Their input range is `0` to `UINT64_MAX`. For example, `-1` can be entered as `-1` or `#xffffffffffffffff`, but not as `UINT64_MAX` in decimal.
 
+There is no `+` sign for numbers. `+1` is a symbol.
+
 ## Floating Point Input
 
-Floating point values handled by the reader are implemented with `double`. Weird numbers (denormals, NaN, infinity) are invalid and not handled by the reader directly. A number _must_ have a decimal point to be interpreted as floating point. Otherwise, it will be an integer. Leading/trailing zeros are optional.
+Floating point values handled by the reader are implemented with `double`. Weird numbers (denormals, NaN, infinity) are invalid and not handled by the reader directly. A number _must_ have a decimal point to be interpreted as floating point. Otherwise, it will be an integer. Leading/trailing zeros are optional, so `1.`, `.5` and `-.5` are all valid.
+
+There is no scientific notation. Something like `1e5` or `1.0e5` is read as a symbol.
 
 ## Character Input
 
@@ -32,10 +36,13 @@ A string is a sequence of characters, surrounding by double quotes. The ASCII ch
 - `\n` : insert a new line
 - `\t` : insert a tab
 - `\"` : insert a double quote
+- `\cXX` : insert the character with the value `XX`, which must be a two digit hex number.
+
+Any other character after a `\` is an error. A string can contain line breaks.
 
 ## Comments
 
-The reader supports line comments with `;` and multi-line comments with `#| |#`. For example
+The reader supports line comments with `;` and multi-line comments with `#| |#`. Multi-line comments can't be nested.
 
 ```lisp
 (print "hi") ; prints hi
@@ -81,7 +88,7 @@ The reader supports lists. Lists are just an easier way of constructing a linked
 
 ## Symbol
 
-A symbol is a sequence of characters containing no whitespace, and not matching any other data type. (Note: this is not a very good definition). Typically symbols are lower case, and words are separated by a `-`. Examples:
+A symbol is a sequence of characters containing no whitespace, and not matching any other data type. (Note: this is not a very good definition). A symbol must start with a letter, a digit, or one of `!$%&*+-/\.@^_:<>?~=#`, and continues until the next whitespace, parenthesis or `;`. Symbols are case sensitive. Typically symbols are lower case, and words are separated by a `-`. Examples:
 
 ```lisp
 this-is-a-symbol
@@ -92,7 +99,10 @@ this-is-a-symbol
 *
 +
 __WEIRDLY-NamedSymbol ; this is weird, but OK.
+:keyword ; used for named arguments
 ```
+
+A symbol starting with a `:` is used by convention as the name of a "keyword" argument, like `(defenum my-enum :type uint32 ...)`.
 
 ## Reader Macros
 
@@ -101,4 +111,4 @@ The reader has some default macros which are common in Scheme/LISP:
 - `'x` will be replaced with `(quote x)`
 - `` `x`` will be replaced with `(quasiquote x)`
 - `,x` will be replaced with `(unquote x)`
-- `,@` will be replaced with `(unquote-splicing x)`
+- `,@x` will be replaced with `(unquote-splicing x)`

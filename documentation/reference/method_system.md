@@ -16,22 +16,126 @@ All types have methods. Objects have access to all of their parents methods, and
 - `asize-of` - Gets the size in memory of the entire object. Usually this just looks this up from the appropriate `type`, unless it's dynamically sized.
 - `copy` - Create a copy of this object on the given heap. Not used very much?
 - `relocate` - Some GOAL objects will be moved in memory by the kernel as part of the compacting actor heap system. After being moved, the `relocate` method will be called with the offset of the move, and the object should fix up any internal pointers which may point to the old location. It's also called on v2 objects loaded by the linker when they are first loaded into memory.
-- `memusage` - Not understood yet, but probably returns how much memory in bytes the object uses. Not supported by all objects.
+- `mem-usage` - Adds the memory used by the object to a `memory-usage-block`, for the memory usage statistics in the debug menu. Not supported by all objects.
 
-Usually a method which overrides a parent method must have the same argument and return types. The only exception is `new` methods, which can have different argument/return types from the parent. (Dee the later section on `_type_` for another exception)
+Usually, a method which overrides a parent method must have the same argument and return types. The only exception is `new` methods, which can have different argument/return types from the parent. (See the later section on `_type_` for another exception)
+
+## Declaring Methods
+
+Before a method can be defined, it must be declared in the `deftype` of the type (or of a parent type), in the `:methods` list:
+
+```opengoal
+(deftype square (basic)
+  ((side-length float))
+  (:methods
+   (new (symbol type float) _type_)
+   (area (_type_) float)
+   (is-same-shape (_type_ _type_) symbol)
+   (scale! "Make the square bigger or smaller." (_type_ float) none)
+   )
+  )
+```
+
+Each declaration looks like this:
+
+```opengoal
+(method-name ["doc-string"] (arg-type...) return-type [:no-virtual] [:replace] [:behavior process-type] [:state] [:overlay-at other-method])
+```
+
+The argument list contains only the types, and includes the first argument (the object itself), which should be `_type_`. Methods are added to the method table in the order they are declared, after the methods of the parent. A method can have at most 8 arguments, including the object.
+
+The options are:
+
+- `:no-virtual` means that this method is never looked up at runtime. The compiler will always call the method of the compile-time type. Children can't override a `:no-virtual` method.
+- `:replace` allows you to redeclare a method of the parent with different argument or return types. This is dangerous because code that only knows about the parent type can still call the method with the "wrong" arguments. Use it only if you really have to.
+- `:behavior process-type` makes the method a behavior. See the section on behaviors below.
+- `:state` declares that this method slot doesn't contain a function, but a `state`. This is how virtual states work. Usually you should use the `:state-methods` option of `deftype` instead. See the process and state section.
+- `:overlay-at other-method` gives a second name (and possibly a different type) to an existing method slot, instead of adding a new one.
+
+You don't need to redeclare a parent's method to override it, a `defmethod` is enough. If you do redeclare it without `:replace`, the types must be the same as in the parent (after replacing `_type_`).
+
+To change only the docstring of an inherited method, you can use `(method-name :override-doc "new doc-string")`.
+
+## `defmethod`
+
+```opengoal
+(defmethod method-name ((this type-name) (arg-name arg-type)...) ["doc-string"] body...)
+```
+
+For example:
+
+```opengoal
+(defmethod area ((this square))
+  "Compute the area of the square"
+  (* (-> this side-length) (-> this side-length)))
+```
+
+The type that the method is defined for is the type of the first argument. The name of the first argument can be anything, but by convention it is `this` (very old code used `obj`).
+
+There is also an older syntax, where the type name is written out after the method name:
+
+```opengoal
+(defmethod method-name type-name ((this type-name) (arg-name arg-type)...) ["doc-string"] body...)
+```
+
+You have to use this version for `new` methods, because their first argument isn't the object. For all other methods, the short version is preferred.
+
+The argument types of a `defmethod` must match the declaration. Arguments declared as `_type_` can be written as either `_type_` or the name of the type. The return type is figured out from the body like for a normal function, and it must be compatible with the declared return type.
+
+Like `defun`, the method only exists after the `defmethod` executes. Before that, the method may be undefined or the parent's method. At runtime, a `defmethod` calls the kernel function `method-set!` to put the function into the method table of the type.
+
+Inside of a method, there are a few special forms available:
+
+- `(current-method-type)` is the type that the method is being defined for. It can be used as a value (you get the `type` object) and in places where the compiler expects the name of a type.
+- `(current-method-id)` is the ID of the method, the index in the method table.
+- `(current-method-function-type)` is the function type of the method. It can only be used in places where the compiler expects a type.
+
+### Calling the Parent Method
+
+To call the parent's version of the method you are in, use `call-parent-method` with all the arguments, including the object:
+
+```opengoal
+(defmethod relocate ((this my-process) (offset int))
+  (if (nonzero? (-> this my-data))
+      (&+! (-> this my-data) offset))
+  (call-parent-method this offset))
+```
+
+This looks through the parent types at runtime until it finds a method that's different from the current one. The more manual way, which you will see often in decompiled code, is to get the method from a specific type and call it: `((method-of-type process relocate) this offset)`.
+
+## Calling Methods
+
+A method is called like a function, with the object as the first argument:
+
+```opengoal
+(area my-square)
+(scale! my-square 2.0)
+```
+
+When the compiler sees a list, and the first thing is not a macro, a compiler form, an enum, a local variable, or a known global symbol, it assumes that it is a method call and looks for a method with this name in the type of the first argument. (Two exceptions are `print` and `inspect`. There are global functions with these names, but the compiler always treats them as method calls.)
 
 The compiler's implementation for calling a method is:
 
-- Is the type a basic?
+- Is the type a basic, not `:final`, and the method isn't `:no-virtual`?
   - If so, look up the type using runtime type information
   - Get the method from the vtable
-- Is the type not a basic?
+- Otherwise:
   - Get the method from the vtable of the compile-time type
   - Note that this process isn't very efficient - instead of directly linking to the slot in the vtable (one deref) it first looks up the `type` by symbol, then the slot (two derefs). I have no idea why it's done this way.
 
+This means that calling methods on a `structure` is never "virtual". If you have a variable with type `vector` that actually contains a child type of `vector`, you will get the method of `vector`.
+
+To get a method without calling it, use `method-of-object` or `method-of-type`. See the library section.
+
 In general, I suspect that the method system was modified after GOAL was first created. There is some evidence that types were once stored in the symbol table, but were removed because the symbol table became full. This could explain some of the weirdness around method calls/definition rules, and the disaster `method-set!` function.
 
-All type definitions should also define all the methods, in the order they appear in the vtable. I suspect GOAL had this as well because the method ordering otherwise seems random, and in some cases impossible to get right unless (at least) the number of methods was specified in the type declaration.
+All type definitions should also declare all the methods, in the order they appear in the vtable. I suspect GOAL had this as well because the method ordering otherwise seems random, and in some cases impossible to get right unless (at least) the number of methods was specified in the type declaration.
+
+## Behaviors
+
+A "behavior" is a function or method which is meant to be run by a specific type of process. Inside of a behavior, the variable `self` is mapped to the current process (alawys stored in the `r13` register on x86-64) with the given type.
+
+A method can be declared as a behavior with the `:behavior` option. This is relatively infrequent across the codebase, but does happen. Functions can be behaviors too, using `defbehavior`. See the process and state section for more details.
 
 ## Special `_type_` Type
 
@@ -46,15 +150,15 @@ A method can have other arguments or a return value that's of type `_type_`. Thi
 
 The first is to allow children to specialize methods and have their own child type as an argument type. For example, say you have a method `is-same-shape`, which compares two objects and sees if they are the same shape. Suppose you first defined this for type `square` with
 
-```
-(defmethod square is-same-shape ((obj1 square) (obj2 square))
-  (= (-> obj1 side-length) (-> obj2 side-length))
- )
+```opengoal
+(defmethod is-same-shape ((this square) (other square))
+  (= (-> this side-length) (-> other side-length))
+  )
 ```
 
 Then, if you created a child class of `square` called `rectangle` (this is a terrible way to use inheritance, but it's just an example), and overrode the `is-same-shape` method, you would have to have arguments that are `square`s, which blocks you from accessing `rectangle`-specific fields. The solution is to define the original method with type `_type_` for the first two arguments. Then, the method defined for `rectangle` also will have arguments of type `_type_`, which will expand to `rectangle`.
 
-The second use is for a return value. For example, the `print` and `inspect` methods both return the object that is passed to them, which will always be the same type as the argument passed in. If `print` was define as `(function object object)`, then `(print my-square)` would lose the information that the return object is a `square`. If `print` is a `(function _type_ _type_)`, the type system will know that `(print my-square)` will return a `square`.
+The second use is for a return value. For example, the `print` and `inspect` methods both return the object that is passed to them, which will always be the same type as the argument passed in. If `print` was defined as `(function object object)`, then `(print my-square)` would lose the information that the return object is a `square`. If `print` is a `(function _type_ _type_)`, the type system will know that `(print my-square)` will return a `square`.
 
 ## Details on the Order of Overrides
 
@@ -68,7 +172,7 @@ If you first define the three types using `deftype`, then override a method from
 
 If you first define the three types using `deftype`, then override a method on `b`, it will _sometimes_ do the override on `c`. This depends on the value of the global variable `*enable-method-set*`, and some other confusing options. It may also print a warning but still do the override in certain cases.
 
-## Built in Methods
+## Built-in Methods
 
 All types have these 9 methods. They have reasonable defaults if you don't provide anything.
 
@@ -78,17 +182,32 @@ The new method is a very special method used to construct a new object, like a c
 
 The first argument is an "allocation", indicating where the object should be constructed. It can be
 
-- The symbol `'global` or `'debug`, indicating the global or debug heaps
-- The symbols `'process-level-heap` or `'loading-level`, indicating whatever heaps are stored in those symbols.
+- `'global` or `'debug`, indicating the global or debug heaps.
+- `'process-level-heap`, for the heap of the level the current process is in.
+- `'loading-level`, for the level heap of the last level that was loaded.
 - `'process`, indicating the allocation should occur on the current process heap.
-- `'scratch`, for allocating on the scratchpad. This is unused.
-- Otherwise it's treated as a 16-byte aligned address and used for in place construction (it zeros the memory first)
+- `'scratch`, for allocating on the scratchpad. This is only used in Jak X, but supported by all games.
+- Otherwise it's treated as a 16-byte aligned address and used for in place construction (it zeroes the memory first).
 
 The second argument is the "type to make". It might seem stupid at first, but it allows child classes to use the same `new` method as the parent class.
 
 The remaining arguments can be used for whatever you want.
 
-When writing your own `new` methods, you should ignore the `allocation` argument and use the `object-new` macro to actually do the allocation. This takes care of all the details for getting the memory (and setting up runtime type information if its a basic). See the section on `object-new` for more details.
+When writing your own `new` methods, you should pass the `allocation` and "type to make" arguments on to the `object-new` macro to actually do the allocation. This takes care of all the details for getting the memory (and setting up runtime type information if it's a `basic`). See the section on `object-new` for more details.
+
+```opengoal
+(defmethod new square ((allocation symbol) (type-to-make type) (side float))
+  (let ((this (object-new allocation type-to-make)))
+    (set! (-> this side-length) side)
+    this))
+
+;; and to use it:
+(new 'global 'square 2.0)
+```
+
+The default `new` methods of `structure` and `basic` just allocate memory for the size of the type and zero it, so you only need your own `new` method if you want extra arguments, or the type is dynamically sized.
+
+If the declared return type of a `new` method is `none`, objects of this type can't be created with `new`. This is the case for `symbol`.
 
 ### `delete`
 
@@ -101,7 +220,7 @@ The `kheap` system doesn't really support freeing objects unless you free in the
 
 ### `print`
 
-This method should print out a short description of the object (with no newlines) and return the object. The printing should be done with `(format #t ...)` (see the section on `format`) for more information. If you call `print` by itself, it'll make this description show up in the REPL. (Note that there is some magic involved to add a newline here... there's actually a function named `print` that calls the `print` method and adds a newline)
+This method should print out a short description of the object (with no newlines) and return the object. The printing should be done with `(format #t ...)` (see the section on `format` for more information). If you call `print` by itself, it'll make this description show up in the REPL. (Note that there is some magic involved to add a newline here... there's actually a function named `print` that calls the `print` method and adds a newline)
 
 The default short description looks like this: `#<test-type @ #x173e54>` for printing an object of type `test-type`. Of course, you can override it with a better version. Built-in types like string, type, boxed integer, pair, have reasonable overrides.
 
@@ -111,7 +230,7 @@ This method is also used to print out the object with `format`'s `~A` format opt
 
 This method should print out a detailed, multi-line description. By default, `structure`s and `basic`s will have an auto-generated method that prints out the name and value of all fields. For example:
 
-```lisp
+```opengoal
 gc > (inspect *kernel-context*)
 [00164b44] kernel-context
   prevent-from-run: 65
@@ -129,6 +248,8 @@ gc > (inspect *kernel-context*)
 
 In some cases this method is overridden to provide nicer formatting.
 
+The auto-generated method is placed in the debug segment, so it only exists if the game is started in debug mode. For children of `process`, the generated method first calls the parent's `inspect` and then only prints the new fields. You can skip generating it with the `:no-inspect` option of `deftype`. Bitfield types (up to 64 bits) get a generated `inspect` method too, which prints each field in decimal, hex and binary.
+
 ### `length`
 
 This method should return a "length". The default method for this just returns 0, but for things like strings or buffers, it could be used to return the number of characters or elements in use. It's usually used to refer to how many are used, rather than the capacity.
@@ -145,10 +266,10 @@ Creates a copy of the object. I don't think this used very much. Just does a `me
 
 ### `relocate`
 
-The exact details are still unknown, but is used to update internal data structures after an object is moved in memory. This must be support for objects allocated in process heaps of processes allocated on the actor heap or debug actor heap.
+This is used to update internal data structures after an object is moved in memory. It gets the distance of the move in bytes as an argument. This must be supported for objects allocated in process heaps of processes allocated on the actor heap or debug actor heap. For example, if a process stores a pointer to something on its own process heap, the `relocate` method of the process must add the offset to this pointer to avoid it becoming stale.
 
-It's also called on objects loaded from a GOAL data object file.
+It's also called on objects loaded from a GOAL data object file. In this case, the argument isn't an offset, and the method is used as a "the object just got loaded" callback (often called "login").
 
 ### `mem-usage`
 
-Not much is known yet, but used for computing memory usage statistics.
+Used for computing memory usage statistics. It takes a `memory-usage-block` and some flags as arguments, and adds the memory used by the object to the right category in the block. It's implemented mostly for level and art data.
