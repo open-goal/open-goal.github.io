@@ -154,6 +154,12 @@ Adds some minor new features to the `popup-menu` used for the speedrun menu.
 
 Fixes the implementation of the `--port` arg, which will now allow you override and specify custom port numbers when launching `gk`.
 
+### Graphics Loader rework <PRLink heef="https://github.com/open-goal/jak-project/pull/4514"/>
+
+Reworks the loader system, in hopes of speeding up level graphics loading times for all games. Jak X in particular was in dire need of this. There is a max of 18 levels, most of which go towards special levels for drivers and their cars that only have merc data, which did not work well with the previous Loader design.
+
+In our testing, we measured speedups anywhere from 2.5-10x, depending on the game!
+
 ## Jak X
 
 ### Finish GOAL decompilation <PRLink href="https://github.com/open-goal/jak-project/pull/4450"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4452"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4456"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4460"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4463"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4469"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4470"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4473"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4488"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4492"/> <PRLink href="https://github.com/open-goal/jak-project/pull/4505"/>
