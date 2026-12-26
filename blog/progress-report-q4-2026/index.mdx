@@ -45,6 +45,7 @@ You may have noticed the latest release is a new minor version, something we hav
 IMPORTANT NOTES:
 - This initial version does NOT support online gameplay, only the offline game modes are functional at this time. Local split-screen should be functional.
 - You will need launcher version `2.13.1` or higher for `0.4.X` tooling versions (i.e. for Jak X support)
+- If you encounter any bugs, please check the [issue list](https://github.com/open-goal/jak-project/issues?q=is%3Aissue+label%3Ajakx) to see if it's already been reported, and if not you can submit a bug report [here](https://github.com/open-goal/jak-project/issues/new?template=jakx-bug-report.yml)!
 
 ![](./img/poster.png)
 ![](./img/jx1.png)
@@ -159,6 +160,12 @@ Fixes the implementation of the `--port` arg, which will now allow you override 
 Reworks the loader system, in hopes of speeding up level graphics loading times for all games. Jak X in particular was in dire need of this. There is a max of 18 levels, most of which go towards special levels for drivers and their cars that only have merc data, which did not work well with the previous Loader design.
 
 In our testing, we measured speedups anywhere from 2.5-10x, depending on the game!
+
+<ReactPlayer
+  controls
+  src={require("./video/loader.mp4").default}
+  style={{ width: '60%', height: 'auto', aspectRatio: '16/9' }}
+/>
 
 ## Jak X
 
