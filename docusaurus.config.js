@@ -86,7 +86,7 @@ const config = {
     ({
       announcementBar: {
         id: "announcementBar-26", // Increment on change
-        content: `<a href="/blog/progress-report-q3-2026">Check out Q3's Progress Report Here!</a>`,
+        content: `<a href="/blog/progress-report-q4-2026">Check out Q4's Progress Report Here!</a>`,
       },
       algolia: {
         // The application ID provided by Algolia
@@ -154,11 +154,11 @@ const config = {
               },
             ],
           },
-          // {
-          //   to: "#",
-          //   label: "Button_Holidays",
-          //   position: "right",
-          // },
+          {
+            to: "#",
+            label: "Button_Holidays",
+            position: "right",
+          },
           {
             href: "https://github.com/open-goal",
             position: "right",
