@@ -1008,7 +1008,7 @@ Example:
 
 Math forms will look at the type of the first argument to determine the "mode". So if you have `(+ 1 1.2)`, it will convert the `1.2` to an integer, do the add, and return an integer. The type of the result is the type of the first argument.
 
-### `+` {#add}
+### `+` {/* #add */}
 
 Addition. Can take 1 or more arguments. `(+ 1)` will give you `1`, like you'd expect.
 
@@ -1018,7 +1018,7 @@ Addition. Can take 1 or more arguments. `(+ 1)` will give you `1`, like you'd ex
 
 Works on integers and floats. Integer add is 64-bit and wrapping.
 
-### `-` {#subtract}
+### `-` {/* #subtract */}
 
 Subtraction or negative. Can take 1 or more arguments.
 
@@ -1028,7 +1028,7 @@ Subtraction or negative. Can take 1 or more arguments.
 
 `(- 1)` gives you `-1`, but `(- 1 3)` gives you `-2`, which may be slightly confusing at first. Works on integers and floats. Integer subtract is 64-bit and wrapping.
 
-### `*` {#multiply}
+### `*` {/* #multiply */}
 
 Multiplication. Can take 1 or more arguments.
 
@@ -1040,7 +1040,7 @@ Multiplication. Can take 1 or more arguments.
 
 Integer multiplication is a **32-bit** multiply, and the result is sign extended to 64 bits. This is what the PS2 did. If you really need a 64-bit multiply, there is `(imul64 a b)`. Multiplying by a constant power of two is turned into a shift (which is 64-bit).
 
-### `/` {#divide}
+### `/` {/* #divide */}
 
 Division. Takes exactly two arguments
 
@@ -1193,7 +1193,7 @@ Define a new enum. See the type system section.
 
 Forward declare a type. See the type system section.
 
-### `->` {#deref}
+### `->` {/* #deref */}
 
 Access a field, an array element or dereference a pointer.
 
@@ -1250,7 +1250,7 @@ Same as `(& (-> thing ...))`. This is how you get a pointer to a field or to an 
 
 For an inline structure field, you don't need this. `(-> obj position)` is already a reference to the structure inside.
 
-### `&+` {#pointer-add}
+### `&+` {/* #pointer-add */}
 
 ```opengoal
 (&+ pointer offset...)

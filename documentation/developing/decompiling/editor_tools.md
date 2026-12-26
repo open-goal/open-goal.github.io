@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Editor Tools
 
-<!-- TODO - gifs would be nice! -->
+{/* TODO - gifs would be nice! */}
 
 Most of the tooling for Jak 1 was all done through Python scripts and the CLI.
 
