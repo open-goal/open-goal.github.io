@@ -2,6 +2,27 @@
 sidebar_position: 6
 ---
 
+```opengoal
+
+;; an individual entry to a subtitle2 text making up a "scene" (audio file, spool), comprised of a series of lines
+(deftype subtitle2-scene (structure)
+  (
+   ;; the name of the spool-anim or audio file
+   (name  string)
+   ;; the amount of lines
+   (length int32)
+   ;; line data
+   (lines (inline-array subtitle2-line))
+   )
+  :pack-me
+  :size-assert #xc  ;; compact!
+
+  (:methods
+    (get-line-at-pos (_type_ float int) subtitle2-line)
+    )
+  )
+```
+
 # GOOS
 
 GOOS is a macro language for GOAL. It is a separate language. Files written in GOAL end in `.gc` and files written in GOOS end in `.gs`. The standard library of GOOS is in `goal_src/goos-lib.gs`, which is loaded when the compiler starts.

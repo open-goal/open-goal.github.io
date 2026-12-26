@@ -57,7 +57,7 @@ If your language is in the list, skip to the next step!
    ![](/docs/subtitle-translations/new-lang-text-h.png)
 5. Lastly, add atleast the english text entry for this in `game/assets/{GAME_NAME}/jak1/text/game_text_en.gs`
 ![](/docs/subtitle-translations/new-lang-text-entry.png)
-<!-- TODO - ref tests will likely fail -->
+{/* TODO - ref tests will likely fail */}
 
 ## Step 3 - Wiring up the Language
 
@@ -79,7 +79,7 @@ If your language is in the list, skip to the next step!
    4. Since we added a test subtitle, go talk to the farmer and you should see your customized subtitle!
       ![](/docs/subtitle-translations/game-subtitle-test-works.png)
 
-## Step 4 - Adding and Editing Subtitles {#edit-subtitles}
+## Step 4 - Adding and Editing Subtitles {/* #edit-subtitles */}
 
 It's recommended to use the built-in subtitle editor for atleast the following reasons:
 

@@ -35,12 +35,7 @@ const config = {
     }
   },
   future: {
-    v4: {
-      removeLegacyPostBuildHeadAttribute: true, // required
-    },
-    experimental_faster: {
-      ssgWorkerThreads: true,
-    },
+    v4: true
   },
   scripts: [
     {
@@ -116,6 +111,13 @@ const config = {
           src: "img/logo.png",
         },
         items: [
+          { to: "/docs/faq", label: "FAQ", position: "left" },
+          {
+            type: "doc",
+            docId: "intro",
+            position: "left",
+            label: "Documentation",
+          },
           { to: "blog", label: "Blog", position: "left" },
           {
             to: "/progress/milestones",
@@ -128,13 +130,6 @@ const config = {
               },
             ],
           },
-          {
-            type: "doc",
-            docId: "intro",
-            position: "left",
-            label: "Documentation",
-          },
-          { to: "/docs/faq", label: "FAQ", position: "left" },
           {
             label: "Galleries",
             to: "/docs/category/galleries",
